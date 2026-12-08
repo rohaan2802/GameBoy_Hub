@@ -46,7 +46,9 @@
 
 html {
   /* The page is laid out at 110%, the same look as a browser sitting at
-     110% zoom: every size, spacing and image grows together. */
+     110% zoom: every size, spacing and image grows together. Keep --zoom in
+     sync with zoom: the mobile menu divides viewport height by it below. */
+  --zoom: 1.1;
   zoom: 1.1;
   scroll-behavior: smooth;
   scroll-padding-top: 92px;
@@ -245,8 +247,12 @@ code, pre, .mono { font-family: ui-monospace, SFMono-Regular, "Cascadia Mono", C
     border-bottom: 1px solid var(--border);
     box-shadow: var(--shadow);
     display: none;
-    max-height: calc(100dvh - 84px);
+    /* The panel lives inside the 110% zoom, so viewport height has to be
+       divided by it or the last item (Author) sits past the bottom edge. */
+    max-height: calc((100dvh - 84px) / var(--zoom));
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
   }
   .nav-links.open { display: flex; }
   .nav-links a { padding: 13px 15px; font-size: 1.08rem; }
