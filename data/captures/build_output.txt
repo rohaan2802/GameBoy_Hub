@@ -1,0 +1,21 @@
+-- SFML 3 found - building the game and the capture tool
+-- Configuring done (0.7s)
+-- Generating done (0.2s)
+-- Build files have been written to: C:/Users/CodeTech/Desktop/GameBoy_Hub/build/cmake
+[1/1] Cleaning all built files...
+Cleaning... 15 files.
+[1/15] Building CXX object CMakeFiles/gameboy_core.dir/src/core/snake_model.cpp.obj
+[2/15] Building CXX object CMakeFiles/gameboy_core.dir/src/core/words.cpp.obj
+[3/15] Building CXX object CMakeFiles/gameboy_core.dir/src/core/hangman_model.cpp.obj
+[4/15] Building CXX object CMakeFiles/gameboy_core.dir/src/core/wordle_model.cpp.obj
+[5/15] Building CXX object CMakeFiles/gameboy_core.dir/src/core/records.cpp.obj
+[6/15] Linking CXX static library libgameboy_core.a
+[7/15] Building CXX object CMakeFiles/gameboy.dir/src/main.cpp.obj
+[8/15] Building CXX object CMakeFiles/test_core.dir/tests/test_core.cpp.obj
+[9/15] Building CXX object CMakeFiles/gameboy.dir/src/ui/app.cpp.obj
+[10/15] Linking CXX executable test_core.exe
+[11/15] Building CXX object CMakeFiles/gameboy_ui.dir/src/ui/renderer.cpp.obj
+[12/15] Linking CXX static library libgameboy_ui.a
+[13/15] Building CXX object CMakeFiles/gameboy_capture.dir/src/tools/capture.cpp.obj
+[14/15] Linking CXX executable gameboy.exe
+[15/15] Linking CXX executable gameboy_capture.exe

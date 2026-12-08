@@ -1,0 +1,10 @@
+{
+  "secret": "plums",
+  "guesses": [
+    {"guess": "crane", "tiles": ["absent", "absent", "absent", "absent", "absent"]},
+    {"guess": "melon", "tiles": ["present", "absent", "present", "absent", "absent"]},
+    {"guess": "berry", "tiles": ["absent", "absent", "absent", "absent", "absent"]},
+    {"guess": "apple", "tiles": ["absent", "present", "absent", "present", "absent"]},
+    {"guess": "plums", "tiles": ["correct", "correct", "correct", "correct", "correct"]}
+  ]
+}

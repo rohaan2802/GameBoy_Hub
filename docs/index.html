@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GameBoy hub - Snake, Hangman and Wordle in C++ | Mohammad Rohaan</title>
+<meta name="description" content="A C++17 and SFML 3 arcade hub with Snake, Hangman and Wordle in one window: tested game core, headless capture tool, build instructions and real screenshots.">
+<meta name="author" content="Mohammad Rohaan">
+<meta name="theme-color" content="#fdf8f5">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="GameBoy hub - Snake, Hangman and Wordle in C++">
+<meta property="og:description" content="Three classic games behind one menu, rebuilt around a tested core with a headless capture pipeline.">
+<meta property="og:image" content="assets/figures/03_game_select.png">
+<script>
+(function () {
+  try {
+    var stored = localStorage.getItem('gameboy-theme');
+    var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', theme);
+  } catch (error) {
+    document.documentElement.setAttribute('data-theme', 'light');
+  }
+})();
+</script>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="#top" aria-label="GameBoy hub home">
+      <span class="brand-mark" aria-hidden="true">GB</span>
+      <span>GameBoy hub</span>
+    </a>
+
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#architecture">Architecture</a></li>
+      <li><a href="#structure">Structure</a></li>
+      <li><a href="#stack">Stack</a></li>
+      <li><a href="#data">Data</a></li>
+      <li><a href="#build">Build</a></li>
+      <li><a href="#tests">Tests</a></li>
+      <li><a href="#figures">Gallery</a></li>
+      <li><a href="#limits">Limits</a></li>
+      <li><a href="#author">Author</a></li>
+    </ul>
+
+    <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+      <svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" hidden><path d="M5 5l14 14M19 5 5 19"/></svg>
+    </button>
+
+    <button class="icon-btn theme-btn" id="theme-toggle" type="button" aria-label="Switch colour theme">
+      <span class="theme-track">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2 12h2.4M19.6 12H22M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      </span>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+<div class="hero" id="top">
+  <div class="container">
+    <span class="eyebrow">C++17 &middot; SFML 3 &middot; Course project, rebuilt</span>
+    <h1>GameBoy hub: Snake, Hangman and Wordle in one C++ window</h1>
+    <p class="lead">
+      Three classic games behind a single menu, sharing one maximized window, one font and one event loop.
+      The original submission was a 1,354-line file that needed image and sound assets which were never committed.
+      This version keeps the games and the look, separates the rules into a testable core, draws its own graphics,
+      and records real screenshots and run data so the result can be checked rather than assumed.
+    </p>
+
+    <div class="badges">
+      <a href="https://github.com/rohaan2802/GameBoy_Hub" target="_blank" rel="noopener"><img src="https://img.shields.io/badge/C%2B%2B-17-00599C?style=for-the-badge&amp;logo=cplusplus&amp;logoColor=white" alt="Language: C++17" width="118" height="28"></a>
+      <a href="#build"><img src="https://img.shields.io/badge/SFML-3.0.2-8CC445?style=for-the-badge" alt="Graphics library: SFML 3.0.2" width="132" height="28"></a>
+      <a href="#tests"><img src="https://img.shields.io/badge/Core%20tests-172%20passing-2f7d32?style=for-the-badge" alt="Core tests: 172 passing" width="182" height="28"></a>
+      <a href="#figures"><img src="https://img.shields.io/badge/Figures-24%20from%20real%20output-1f3a5f?style=for-the-badge" alt="24 figures from real output" width="226" height="28"></a>
+      <a href="https://github.com/rohaan2802/GameBoy_Hub/blob/main/LICENSE" target="_blank" rel="noopener"><img src="https://img.shields.io/badge/License-MIT-d6b24c?style=for-the-badge" alt="License: MIT" width="112" height="28"></a>
+      <a href="#build"><img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-3b6ea5?style=for-the-badge&amp;logo=linux&amp;logoColor=white" alt="Platforms: Windows, macOS and Linux" width="248" height="28"></a>
+      <a href="#features"><img src="https://img.shields.io/badge/GUI-SFML%20window%20%26%20menus-6b4fa0?style=for-the-badge&amp;logo=windowsterminal&amp;logoColor=white" alt="Graphical interface: SFML window and menus" width="218" height="28"></a>
+      <a href="#build"><img src="https://img.shields.io/badge/Runtime%20assets-none%20needed-2f6d6a?style=for-the-badge" alt="No runtime asset files needed" width="196" height="28"></a>
+      <a href="#figures"><img src="https://img.shields.io/badge/Docs-GitHub%20Pages-1f6feb?style=for-the-badge&amp;logo=githubpages&amp;logoColor=white" alt="Documentation hosted on GitHub Pages" width="192" height="28"></a>
+    </div>
+
+    <div class="cta">
+      <a class="btn btn-primary" href="https://github.com/rohaan2802/GameBoy_Hub" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg>
+        View the code
+      </a>
+      <a class="btn btn-ghost" href="#figures">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>
+        See the screenshots
+      </a>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>3</b><span>Games in one loop</span></div>
+      <div class="stat"><b>172</b><span>Core checks</span></div>
+      <div class="stat"><b>24</b><span>Figures from real output</span></div>
+      <div class="stat"><b>18</b><span>Captured screens</span></div>
+      <div class="stat"><b>0</b><span>Missing runtime assets</span></div>
+    </div>
+  </div>
+</div>
+
+<section id="links">
+  <div class="container">
+    <h2>Live links</h2>
+    <p class="sub">Three destinations: the repository, this site, and the directory that holds the maintained implementation.</p>
+    <div class="scroll-x">
+      <table>
+        <thead><tr><th scope="col">What</th><th scope="col">Link</th></tr></thead>
+        <tbody>
+          <tr><td>Repository</td><td><a href="https://github.com/rohaan2802/GameBoy_Hub" target="_blank" rel="noopener">https://github.com/rohaan2802/GameBoy_Hub</a></td></tr>
+          <tr><td>GitHub Pages</td><td><a href="https://rohaan2802.github.io/GameBoy_Hub/" target="_blank" rel="noopener">https://rohaan2802.github.io/GameBoy_Hub/</a></td></tr>
+          <tr><td>Maintained source</td><td><a href="https://github.com/rohaan2802/GameBoy_Hub/tree/main/src" target="_blank" rel="noopener">https://github.com/rohaan2802/GameBoy_Hub/tree/main/src</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Contents</h3>
+    <ol>
+      <li><a href="#overview">Overview and problem statement</a></li>
+      <li><a href="#features">What the project does and what is inside</a></li>
+      <li><a href="#architecture">Architecture and workflow</a></li>
+      <li><a href="#structure">Folder structure</a></li>
+      <li><a href="#stack">Technologies</a></li>
+      <li><a href="#data">Inputs, methods, outputs and saved results</a></li>
+      <li><a href="#build">Build, run and demo</a></li>
+      <li><a href="#tests">Tests, results and verification</a></li>
+      <li><a href="#figures">Figure gallery</a></li>
+      <li><a href="#limits">Limitations</a></li>
+      <li><a href="#author">Author</a></li>
+    </ol>
+  </div>
+</section>
+
+<section id="overview">
+  <div class="container">
+    <h2>Overview and problem statement</h2>
+    <p class="sub">What the repository contained, what was wrong with it, and what changed.</p>
+
+    <p>
+      The repository holds one C++ course project: a GameBoy-style launcher that opens a maximized window with a 960&times;640 playfield and lets the
+      player pick between Snake, Hangman and Wordle. Every game is a class behind a small <code>Game</code> interface,
+      the menu and the game picker share one event loop, and the three games are deliberately different in shape: a
+      real-time grid game, a turn-based word game and a puzzle with per-letter feedback.
+    </p>
+
+    <p>
+      The submitted version was a single 1,354-line file. It loaded <code>Images/grid.png</code>, five WAV files and
+      <code>Images/arial.ttf</code> from the working directory, and none of those assets were ever committed, so a fresh
+      clone could not start: the first missing file ended the process. Beyond that, the rules lived inside the drawing
+      code, which meant nothing could be tested without a window, a display and a person clicking through menus.
+    </p>
+
+    <div class="note">
+      <strong>The fix:</strong> the rules moved into a dependency-free core that the tests and a headless capture tool
+      drive directly, the front end draws with shapes and a single font instead of missing sprite sheets, and every
+      screenshot on this page was produced by running that capture tool.
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="container">
+    <h2>What the project does and what is inside</h2>
+    <p class="sub">Three games, one window, and the supporting code that makes the result reproducible.</p>
+
+    <div class="grid">
+      <div class="card">
+        <span class="tag">Snake</span>
+        <h3>Eat, grow, survive</h3>
+        <p>Three levels set to 18, 13 and 9 frames per cell, roughly 3.3, 4.6 and 6.7 cells per second at 60 fps. Food is worth 10 points, the body grows by one segment, and walls or your own tail end the run. Pausing freezes movement and offers a restart.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Hangman</span>
+        <h3>Guess the word</h3>
+        <p>Three word banks, six wrong guesses, and hints capped at half the word length or five, whichever is smaller. The gallows draws one part per mistake and a letter grid shows what has been tried.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Wordle</span>
+        <h3>Five letters, five rows</h3>
+        <p>A ten-word bank of five-letter answers, an on-screen keyboard and typed input. Green is the exact position, yellow is elsewhere in the word, grey is absent, and repeated letters are counted correctly.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Records</span>
+        <h3>Best results that survive</h3>
+        <p>Snake keeps the highest score, Hangman and Wordle count the rounds solved, and all three are written to <code>gameboy_scores.txt</code> and shown on the Records screen at the next launch.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Shared</span>
+        <h3>One hub, one loop</h3>
+        <p>Menu, records, instructions and game picker share a single event loop and a single renderer, so leaving a game returns to the picker instead of ending the process.</p>
+      </div>
+    </div>
+
+    <h3>What is inside the repository</h3>
+    <div class="scroll-x">
+      <table>
+        <thead><tr><th scope="col">Location</th><th scope="col">Contents</th></tr></thead>
+        <tbody>
+          <tr><td><code>src/core/</code></td><td>Snake, Hangman and Wordle rules, the records file format, word banks and a seeded random-number generator. No SFML.</td></tr>
+          <tr><td><code>src/ui/</code></td><td>SFML 3 front end: application state machine, screen renderer, palette and shared hit boxes.</td></tr>
+          <tr><td><code>src/tools/capture.cpp</code></td><td>Headless tool that renders every screen offscreen and writes the run data behind the figures.</td></tr>
+          <tr><td><code>tests/test_core.cpp</code></td><td>172 checks over the three models and the records format, run without any test framework.</td></tr>
+          <tr><td><code>data/captures/</code></td><td>Saved program output: 18 frames, the recorded snake run, the Wordle scoring matrix and the records file the Records screen was rendered from.</td></tr>
+          <tr><td><code>tools/</code></td><td>Figure builder and the script that keeps this page and the README in sync.</td></tr>
+          <tr><td><code>docs/</code></td><td>This site: one page, its stylesheet, script, favicon, figures and thumbnails.</td></tr>
+          <tr><td><code>archive/original_single_file/</code></td><td>The original submission and its README, kept unchanged for comparison.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="architecture">
+  <div class="container">
+    <h2>Architecture and workflow</h2>
+    <p class="sub">A dependency-free core, a thin front end, and one capture path that both the documentation and the tests rely on.</p>
+
+    <figure class="shot" style="max-width:100%; margin:0 0 22px;">
+      <a href="assets/figures/22_architecture.png"><img src="assets/figures/22_architecture.png" alt="Diagram of the app, renderer, models, tests and SFML dependencies" width="1440" height="900" loading="lazy"></a>
+    </figure>
+
+    <div class="scroll-x">
+      <table>
+        <thead><tr><th scope="col">Unit</th><th scope="col">Responsibility</th></tr></thead>
+        <tbody>
+          <tr><td><code>gameboy_core</code></td><td>All rules and state: movement and collision, word state and hints, tile scoring, the records file format, word banks, deterministic RNG.</td></tr>
+          <tr><td><code>ui::App</code></td><td>Screen state machine, keyboard and mouse handling, level timing, pause and restart.</td></tr>
+          <tr><td><code>ui::Renderer</code></td><td>Draws each screen from state alone, into a window or an offscreen texture.</td></tr>
+          <tr><td><code>gameboy_capture</code></td><td>Builds scripted states, renders them to PNG and records the data files.</td></tr>
+          <tr><td><code>test_core</code></td><td>Drives the core directly and exits non-zero on failure.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Frame loop</h3>
+    <p>
+      Each frame drains the window event queue, updates the active game, then clears and draws once. In Snake the model
+      itself decides when a step is due, so the level speed lives in the core rather than in the drawing code. Rendering
+      is a pure function of state, which is why the same renderer can draw a live window and an offscreen frame for the
+      documentation without any special-case code.
+    </p>
+  </div>
+</section>
+
+<section id="structure">
+  <div class="container">
+    <h2>Folder structure</h2>
+    <p class="sub">Source, tests, data, documentation and archive material each have one obvious home.</p>
+
+    <div class="scroll-x">
+      <pre class="tree">GameBoy_Hub/
+|-- README.md
+|-- LICENSE
+|-- CMakeLists.txt
+|-- run.bat                configure, build, test and launch the game
+|-- src/
+|   |-- main.cpp           entry point and argument parsing
+|   |-- core/              rules, records, banks, seeded RNG (no SFML)
+|   |   |-- snake_model.cpp/.hpp
+|   |   |-- hangman_model.cpp/.hpp
+|   |   |-- wordle_model.cpp/.hpp
+|   |   |-- records.cpp/.hpp
+|   |   |-- words.cpp/.hpp
+|   |   `-- rng.hpp
+|   |-- ui/                app state machine, renderer, palette
+|   `-- tools/capture.cpp  headless frame and data capture
+|-- tests/
+|   `-- test_core.cpp      172 checks, no framework
+|-- data/
+|   `-- captures/          18 frames, snake_run.csv, wordle_matrix.json, records.txt
+|-- docs/
+|   |-- index.html
+|   `-- assets/            css, js, favicon, figures, thumbs
+|-- tools/
+|   |-- build_figures.py   builds the 1440x900 figures
+|   |-- figures.json       figure titles and captions
+|   `-- sync_figures.py    keeps README and site in sync
+`-- archive/
+    `-- original_single_file/
+        |-- i222327_SnakeGame.cpp
+        `-- README_original.md</pre>
+    </div>
+  </div>
+</section>
+
+<section id="stack">
+  <div class="container">
+    <h2>Technologies</h2>
+    <p class="sub">A small stack, chosen because the project is a C++ exercise first and a showcase second.</p>
+
+    <div class="scroll-x">
+      <table>
+        <thead><tr><th scope="col">Piece</th><th scope="col">Version</th><th scope="col">Used for</th></tr></thead>
+        <tbody>
+          <tr><td>C++</td><td>17</td><td>All game and tooling code, built with <code>-Wall -Wextra</code></td></tr>
+          <tr><td>SFML</td><td>3.0.2</td><td>Window, rendering, shapes, text and offscreen render targets</td></tr>
+          <tr><td>CMake</td><td>3.16 or newer</td><td>One build that produces four targets</td></tr>
+          <tr><td>Ninja or Make</td><td>any</td><td>Build backend</td></tr>
+          <tr><td>Python</td><td>3.10 or newer</td><td>Figure generation with Pillow and matplotlib</td></tr>
+          <tr><td>Runtime assets</td><td>none</td><td>Shapes and one system TrueType font; no image or sound files ship with the code</td></tr>
+          <tr><td>HTML, CSS, JavaScript</td><td>current browsers</td><td>This page, no framework and no build step</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="data">
+  <div class="container">
+    <h2>Inputs, methods, outputs and saved results</h2>
+    <p class="sub">What goes in, what the program does with it, and what was saved as evidence.</p>
+
+    <div class="scroll-x">
+      <table>
+        <thead><tr><th scope="col">Stage</th><th scope="col">Detail</th></tr></thead>
+        <tbody>
+          <tr><td>Inputs</td><td>Keyboard and mouse in the window; a seed for each model; three word banks for Hangman and a ten-word bank for Wordle.</td></tr>
+          <tr><td>Methods</td><td>Cell-based movement on a 32&times;20 board, level timing in frames per step, exact grid collision, two-pass Wordle scoring with letter counts, seeded xorshift RNG.</td></tr>
+          <tr><td>Outputs</td><td>On screen: score, length, masked word, wrong guesses, tile colours. On disk: 17 PNG frames, a CSV of one run and a JSON scoring matrix.</td></tr>
+          <tr><td>Saved results</td><td><code>data/captures/snake_run.csv</code> (19 steps, 190 points, 22 segments), <code>data/captures/wordle_matrix.json</code> (five guesses against one answer) and <code>data/captures/records.txt</code> (the file the Records screen was rendered from).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Recorded run</h3>
+    <p>
+      The capture tool plays a scripted feeding run: the snake follows a serpentine path and the food is placed one cell
+      ahead each time. Every value below comes from the same model the game uses, so the chart and the saved CSV agree.
+    </p>
+    <figure class="shot" style="max-width:100%; margin:0 0 22px;">
+      <a href="assets/figures/23_snake_run.png"><img src="assets/figures/23_snake_run.png" alt="Chart of score and snake length across the recorded feeding run" width="1440" height="900" loading="lazy"></a>
+    </figure>
+
+    <h3>Tile scoring</h3>
+    <p>
+      Wordle scoring is applied to five guesses against the same answer, including one guess that repeats a letter. The
+      two-pass rule marks exact positions first and only then spends the remaining letters, so a repeated letter cannot
+      be marked present more often than it actually appears.
+    </p>
+    <figure class="shot" style="max-width:100%; margin:0 0 22px;">
+      <a href="assets/figures/24_wordle_matrix.png"><img src="assets/figures/24_wordle_matrix.png" alt="Table of five Wordle guesses with each tile coloured by its score" width="1440" height="900" loading="lazy"></a>
+    </figure>
+  </div>
+</section>
+
+<section id="build">
+  <div class="container">
+    <h2>Build, run and demo</h2>
+    <p class="sub">SFML 3 is the only external dependency. The core, the tests and the capture tool build without it.</p>
+
+    <h3>Windows</h3>
+    <p>Double-click <code>run.bat</code>. It checks the machine first and installs only what is missing — CMake, the Visual Studio C++ build tools and SFML 3 (downloaded once into <code>.deps/</code>) — then builds every target, runs the core tests and opens the game window. An existing CMake, MSVC toolchain or SFML 3 install is reused instead of being reinstalled.</p>
+    <div class="code-wrap">
+      <div class="code-bar"><span class="code-label">Windows</span><button class="copy" type="button">Copy</button></div>
+      <pre><code>run.bat
+
+rem if SFML is somewhere unusual
+set SFML_DIR=C:\path\to\SFML
+run.bat</code></pre>
+    </div>
+
+    <p>If you prefer to drive CMake yourself, point it at your SFML install:</p>
+    <div class="code-wrap">
+      <div class="code-bar"><span class="code-label">CMake</span><button class="copy" type="button">Copy</button></div>
+      <pre><code>cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="C:/path/to/SFML"
+cmake --build build
+./build/gameboy.exe</code></pre>
+    </div>
+
+    <h3>macOS and Linux</h3>
+    <div class="code-wrap">
+      <div class="code-bar"><span class="code-label">Terminal</span><button class="copy" type="button">Copy</button></div>
+      <pre><code>cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+./build/test_core
+./build/gameboy</code></pre>
+    </div>
+
+    <h3>Controls</h3>
+    <div class="scroll-x">
+      <table>
+        <thead><tr><th scope="col">Screen</th><th scope="col">Input</th></tr></thead>
+        <tbody>
+          <tr><td>Menu</td><td>Mouse, or W/S to move between Play, Records, Instructions and Quit, Enter to pick</td></tr>
+          <tr><td>Game select</td><td>Click a card, or press 1, 2 or 3</td></tr>
+          <tr><td>Snake</td><td>W A S D or arrow keys, P to pause, R to restart</td></tr>
+          <tr><td>Hangman</td><td>Type letters, click Hint, R to replay once the round ends</td></tr>
+          <tr><td>Wordle</td><td>Type five letters and press Enter, Backspace to correct</td></tr>
+          <tr><td>Window</td><td>Opens maximized on the primary display; resize it, or press F11 for full screen. The playfield keeps its 3:2 shape and clicks still land on the right button</td></tr>
+          <tr><td>Anywhere</td><td>Esc goes back one screen, or click the MENU chip in a game header; on the main menu Esc (or Quit) closes the window</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Demo without a window</h3>
+    <p>The capture tool runs the same models and renderer offscreen, so the documentation can be regenerated on a machine with no display:</p>
+    <div class="code-wrap">
+      <div class="code-bar"><span class="code-label">Capture</span><button class="copy" type="button">Copy</button></div>
+      <pre><code>mkdir -p data/captures
+./build/gameboy_capture data/captures
+python tools/build_figures.py
+python tools/sync_figures.py</code></pre>
+    </div>
+    <p>The first command writes the 18 frames, the two data files and a records sample, the second composes the 1440&times;900 figures and their thumbnails, and the third rewrites the figure blocks here and in the README from <code>tools/figures.json</code>.</p>
+  </div>
+</section>
+
+<section id="tests">
+  <div class="container">
+    <h2>Tests, results and verification</h2>
+    <p class="sub">What was run, what passed, and what that does and does not prove.</p>
+
+    <figure class="shot" style="max-width:100%; margin:0 0 22px;">
+      <a href="assets/figures/19_test_suite.png"><img src="assets/figures/19_test_suite.png" alt="Console output from the core test suite showing passing checks" width="1440" height="900" loading="lazy"></a>
+    </figure>
+
+    <div class="scroll-x">
+      <table>
+        <thead><tr><th scope="col">Area</th><th scope="col">Checks</th></tr></thead>
+        <tbody>
+          <tr><td>Level pacing</td><td>18, 13 and 9 frames per step, and that the ordering of difficulties is preserved</td></tr>
+          <tr><td>Snake start state</td><td>Three segments, zero score, food never under the body, head inside the board</td></tr>
+          <tr><td>Direction rules</td><td>Reversals rejected, valid turns accepted</td></tr>
+          <tr><td>Eating and growth</td><td>+10 points, one extra segment, food cleared</td></tr>
+          <tr><td>Food respawn</td><td>Absent after a meal, back within the respawn window</td></tr>
+          <tr><td>Collisions</td><td>Wall ends the run, a tight loop ends the run on its own body</td></tr>
+          <tr><td>Hangman</td><td>Masking, repeat guesses, six mistakes, hints, win and loss conditions</td></tr>
+          <tr><td>Wordle</td><td>Typing limits, short guess rejected, five rows, win, loss, repeated-letter scoring</td></tr>
+          <tr><td>Records file</td><td>Format round-trip, junk and negative values ignored, best score only improves, missing file starts clean</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Verified on this machine</h3>
+    <ul>
+      <li>CMake configure and build of all four targets with GCC 15.2 and SFML 3.0.2, release mode.</li>
+      <li>Core test suite: 172 of 172 checks passed, exit code 0.</li>
+      <li>Capture tool: 18 frames written, data files and the records sample written, exit code 0.</li>
+      <li>Figure builder: 24 figures at 1440&times;900 and 24 thumbnails at 960&times;600.</li>
+      <li>Site checked in a browser at desktop, tablet and phone widths in both themes.</li>
+    </ul>
+
+    <div class="note">
+      <strong>What that does not prove:</strong> the tests cover game rules, not pixels. Nobody has sat and played
+      every level to the end on every platform, and the window itself was verified through rendered frames rather than a
+      long interactive session.
+    </div>
+
+    <h3>Build transcript</h3>
+    <figure class="shot" style="max-width:100%; margin:0;">
+      <a href="assets/figures/20_build_output.png"><img src="assets/figures/20_build_output.png" alt="Console output from configuring and building the project with CMake and Ninja" width="1440" height="900" loading="lazy"></a>
+    </figure>
+  </div>
+</section>
+
+<section id="figures">
+  <div class="container">
+    <h2>Figure gallery</h2>
+    <p class="sub">
+      Every image below was produced by this project: 18 screens from the capture tool, two console transcripts, two
+      diagrams derived from the source layout, and two charts built from saved run data. Nothing here is a mock-up.
+    </p>
+
+    <div class="toolbar" role="group" aria-label="Filter figures">
+      <label class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="gallery-search" type="search" placeholder="Search figures by title or caption" aria-label="Search figures by title or caption">
+      </label>
+      <button class="chip" type="button" data-filter="all" aria-pressed="true">All</button>
+      <button class="chip" type="button" data-filter="hub" aria-pressed="false">Hub</button>
+      <button class="chip" type="button" data-filter="snake" aria-pressed="false">Snake</button>
+      <button class="chip" type="button" data-filter="hangman" aria-pressed="false">Hangman</button>
+      <button class="chip" type="button" data-filter="wordle" aria-pressed="false">Wordle</button>
+      <button class="chip" type="button" data-filter="engineering" aria-pressed="false">Build and tests</button>
+      <button class="chip" type="button" data-filter="data" aria-pressed="false">Data</button>
+    </div>
+
+    <!-- gallery:start -->
+<div class="gallery" id="gallery-grid">
+  <figure class="shot" data-cat="hub" data-full="assets/figures/01_menu.png" data-caption="The hub on launch: one 960x640 window with Play, Instructions and Quit, and the pink shell colour taken from the original submission.">
+    <button class="shot-btn" type="button" aria-label="Enlarge: Main menu">
+      <span class="thumb"><img src="assets/thumbs/01_menu.webp" alt="Main menu of the GameBoy hub with Play, Instructions and Quit" width="960" height="600" loading="lazy" decoding="async"></span>
+    </button>
+    <figcaption>1. Main menu<span>Hub</span></figcaption>
+  </figure>
+  <figure class="shot" data-cat="hub" data-full="assets/figures/02_instructions.png" data-caption="Controls for all three games on one screen; a click or Esc goes back to the main menu, and a MENU chip sits in every game header.">
+    <button class="shot-btn" type="button" aria-label="Enlarge: Instructions screen">
+      <span class="thumb"><img src="assets/thumbs/02_instructions.webp" alt="Instructions screen listing the controls for Snake, Hangman and Wordle" width="960" height="600" loading="lazy" decoding="async"></span>
+    </button>
+    <figcaption>2. Instructions screen<span>Hub</span></figcaption>
+  </figure>
+  <figure class="shot" data-cat="hub" data-full="assets/figures/03_game_select.png" data-caption="Game select with the Snake card highlighted, drawn entirely from shapes so no sprite sheet has to be shipped with the source.">
+    <button class="shot-btn" type="button" aria-label="Enlarge: Game select">
+      <span class="thumb"><img src="assets/thumbs/03_game_select.webp" alt="Three game cards for Hangman, Snake and Wordle with the Snake card highlighted" width="960" height="600" loading="lazy" decoding="async"></span>
+    </button>
+    <figcaption>3. Game select<span>Hub</span></figcaption>
+  </figure>
+  <figure class="shot" data-cat="snake" data-full="assets/figures/04_snake_levels.png" data-caption="The three Snake levels as they map to timing: 18, 13 and 9 frames per cell, about 3.3, 4.6 and 6.7 cells per second.">
+    <button class="shot-btn" type="button" aria-label="Enlarge: Snake level select">
+      <span class="thumb"><img src="assets/thumbs/04_snake_levels.webp" alt="Snake level select overlay with three levels labelled slow, steady and fast" width="960" height="600" loading="lazy" decoding="async"></span>
+    </button>
+    <figcaption>4. Snake level select<span>Snake</span></figcaption>
+  </figure>
+  <figure class="shot" data-cat="snake" data-full="assets/figures/05_snake_playing.png" data-caption="A fresh run: three segments on the 32x20 cell board, the score strip across the top and the food two rows below the head.">
+    <button class="shot-btn" type="button" aria-label="Enlarge: Snake at the start of a run">
+      <span class="thumb"><img src="assets/thumbs/05_snake_playing.webp" alt="Snake board with a three segment snake and a food item ahead of the head" width="960" height="600" loading="lazy" decoding="async"></span>
+    </button>
+    <figcaption>5. Snake at the start of a run<span>Snake</span></figcaption>
+  </figure>
+  <figure class="shot" data-cat="snake" data-full="assets/figures/06_snake_grown.png" data-caption="After six meals the snake is nine segments long and has scored 60 points; the body has just turned the corner of its L-shaped path.">
+    <button class="shot-btn" type="button" aria-label="Enlarge: Snake after feeding">
+      <span class="thumb"><img src="assets/thumbs/06_snake_grown.webp" alt="Snake board with a nine segment snake that has turned a corner, score sixty" width="960" height="600" loading="lazy" decoding="async"></span>
+    </button>
+    <figcaption>6. Snake after feeding<span>Snake</span></figcaption>
+  </figure>
+  <figure class="shot" data-cat="snake" data-full="assets/figures/07_snake_paused.png" data-caption="Pause freezes movement and offers Resume and Restart on a panel that matches the 400x300 overlay from the original code.">
+    <button class="shot-btn" type="button" aria-label="Enlarge: Pause overlay">
+      <span class="thumb"><img src="assets/thumbs/07_snake_paused.webp" alt="Pause panel with Resume and Restart options over the Snake board" width="960" height="600" loading="lazy" decoding="async"></span>
+    </button>
+    <figcaption>7. Pause overlay<span>Snake</span></figcaption>
+  </figure>
+  <figure class="shot" data-cat="snake" data-full="assets/figures/08_snake_gameover.png" data-caption="The run ending against the wall, with the final score and length kept on screen until the player leaves.">
+    <button class="shot-btn" type="button" aria-label="Enlarge: Snake game over">
+      <span class="thumb"><img src="assets/thumbs/08_snake_gameover.webp" alt="Game over screen showing the final score and snake length" width="960" height="600" loading="lazy" decoding="async"></span>
+    </button>
+    <figcaption>8. Snake game over<span>Snake</span></figcaption>
+  </figure>
+  <figure class="shot" data-cat="hangman" data-full="assets/figures/09_hangman_categories.png" data-caption="The three word banks carried over from the original: 51 fruits, 50 vegetables and 50 general words, all lower case.">
+    <button class="shot-btn" type="button" aria-label="Enlarge: Hangman categories">
+      <span class="thumb"><img src="assets/thumbs/09_hangman_categories.webp" alt="Category selection for Hangman showing fruits, vegetables and general words" width="960" height="600" loading="lazy" decoding="async"></span>
+    </button>
+    <figcaption>9. Hangman categories<span>Hangman</span></figcaption>
+  </figure>
+  <figure class="shot" data-cat="hangman" data-full="assets/figures/10_hangman_playing.png" data-caption="One correct and one wrong guess, with the letter grid showing which letters have been tried and which are part of the word.">
+    <button class="shot-btn" type="button" aria-label="Enlarge: Hangman in play">
+      <span class="thumb"><img src="assets/thumbs/10_hangman_playing.webp" alt="Hangman round with one revealed letter, one wrong guess and the letter grid" width="960" height="600" loading="lazy" decoding="async"></span>
+    </button>
+    <figcaption>10. Hangman in play<span>Hangman</span></figcaption>
+  </figure>
+  <figure class="shot" data-cat="hangman" data-full="assets/figures/11_hangman_gallows.png" data-caption="Stage four of six: head, body and both arms, using the same arm rotations and offsets as the original gallows routine.">
+    <button class="shot-btn" type="button" aria-label="Enlarge: Hangman gallows at stage four">
+      <span class="thumb"><img src="assets/thumbs/11_hangman_gallows.webp" alt="Hangman gallows drawing with head, body and both arms after four wrong guesses" width="960" height="600" loading="lazy" decoding="async"></span>
+    </button>
+    <figcaption>11. Hangman gallows at stage four<span>Hangman</span></figcaption>
+  </figure>
+  <figure class="shot" data-cat="hangman" data-full="assets/figures/12_hangman_won.png" data-caption="Every letter revealed ends the round as solved, and the result panel names the word and offers a replay.">
+    <button class="shot-btn" type="button" aria-label="Enlarge: Hangman solved">
+      <span class="thumb"><img src="assets/thumbs/12_hangman_won.webp" alt="Result panel showing a solved Hangman word" width="960" height="600" loading="lazy" decoding="async"></span>
+    </button>
+    <figcaption>12. Hangman solved<span>Hangman</span></figcaption>
+  </figure>
+  <figure class="shot" data-cat="hangman" data-full="assets/figures/13_hangman_lost.png" data-caption="Six different wrong letters finish the round; repeating a letter no longer counts twice, which it did in the original.">
+    <button class="shot-btn" type="button" aria-label="Enlarge: Hangman lost">
+      <span class="thumb"><img src="assets/thumbs/13_hangman_lost.webp" alt="Hangman loss screen after six wrong guesses with the answer revealed" width="960" height="600" loading="lazy" decoding="async"></span>
+    </button>
+    <figcaption>13. Hangman lost<span>Hangman</span></figcaption>
+  </figure>
+  <figure class="shot" data-cat="wordle" data-full="assets/figures/14_wordle_start.png" data-caption="An empty 5x5 grid with the on-screen keyboard, ready for typed or clicked letters.">
+    <button class="shot-btn" type="button" aria-label="Enlarge: Wordle at the start">
+      <span class="thumb"><img src="assets/thumbs/14_wordle_start.webp" alt="Empty Wordle grid and the on-screen keyboard" width="960" height="600" loading="lazy" decoding="async"></span>
+    </button>
+    <figcaption>14. Wordle at the start<span>Wordle</span></figcaption>
+  </figure>
+  <figure class="shot" data-cat="wordle" data-full="assets/figures/15_wordle_progress.png" data-caption="Two scored rows and three typed letters: green marks the exact position, yellow marks a letter that belongs elsewhere, grey marks an absent letter.">
+    <button class="shot-btn" type="button" aria-label="Enlarge: Wordle in progress">
+      <span class="thumb"><img src="assets/thumbs/15_wordle_progress.webp" alt="Wordle grid with two scored rows and three letters typed into the third" width="960" height="600" loading="lazy" decoding="async"></span>
+    </button>
+    <figcaption>15. Wordle in progress<span>Wordle</span></figcaption>
+  </figure>
+  <figure class="shot" data-cat="wordle" data-full="assets/figures/16_wordle_won.png" data-caption="Submitting the answer on the first row ends the round immediately and shows the solved panel.">
+    <button class="shot-btn" type="button" aria-label="Enlarge: Wordle solved">
+      <span class="thumb"><img src="assets/thumbs/16_wordle_won.webp" alt="Wordle win panel after submitting the correct five letter word" width="960" height="600" loading="lazy" decoding="async"></span>
+    </button>
+    <figcaption>16. Wordle solved<span>Wordle</span></figcaption>
+  </figure>
+  <figure class="shot" data-cat="wordle" data-full="assets/figures/17_wordle_lost.png" data-caption="Five scored rows and no match: the round ends and the answer is revealed.">
+    <button class="shot-btn" type="button" aria-label="Enlarge: Wordle lost">
+      <span class="thumb"><img src="assets/thumbs/17_wordle_lost.webp" alt="Wordle loss panel after five incorrect guesses" width="960" height="600" loading="lazy" decoding="async"></span>
+    </button>
+    <figcaption>17. Wordle lost<span>Wordle</span></figcaption>
+  </figure>
+  <figure class="shot" data-cat="hub" data-full="assets/figures/18_records.png" data-caption="Persistent records: the best Snake score plus the number of Hangman and Wordle rounds solved, read back from gameboy_scores.txt whenever the game starts.">
+    <button class="shot-btn" type="button" aria-label="Enlarge: Records screen">
+      <span class="thumb"><img src="assets/thumbs/18_records.webp" alt="Records screen listing the best Snake score and the Hangman and Wordle rounds solved" width="960" height="600" loading="lazy" decoding="async"></span>
+    </button>
+    <figcaption>18. Records screen<span>Hub</span></figcaption>
+  </figure>
+  <figure class="shot" data-cat="engineering" data-full="assets/figures/19_test_suite.png" data-caption="The dependency-free test suite: 172 checks over level pacing, movement, collision, scoring, Hangman state, Wordle tile rules and the records file format.">
+    <button class="shot-btn" type="button" aria-label="Enlarge: Core test suite output">
+      <span class="thumb"><img src="assets/thumbs/19_test_suite.webp" alt="Console output from the core test suite showing 172 passing checks" width="960" height="600" loading="lazy" decoding="async"></span>
+    </button>
+    <figcaption>19. Core test suite output<span>Build and tests</span></figcaption>
+  </figure>
+  <figure class="shot" data-cat="engineering" data-full="assets/figures/20_build_output.png" data-caption="One configure and build produces the core library, the game, the capture tool and the test runner.">
+    <button class="shot-btn" type="button" aria-label="Enlarge: CMake and Ninja build">
+      <span class="thumb"><img src="assets/thumbs/20_build_output.webp" alt="Console output from configuring and building the project with CMake and Ninja" width="960" height="600" loading="lazy" decoding="async"></span>
+    </button>
+    <figcaption>20. CMake and Ninja build<span>Build and tests</span></figcaption>
+  </figure>
+  <figure class="shot" data-cat="engineering" data-full="assets/figures/21_project_structure.png" data-caption="The final layout: source split into core and UI, tests, capture data, the documentation site and the archived original submission.">
+    <button class="shot-btn" type="button" aria-label="Enlarge: Repository layout">
+      <span class="thumb"><img src="assets/thumbs/21_project_structure.webp" alt="Folder tree of the reorganised repository" width="960" height="600" loading="lazy" decoding="async"></span>
+    </button>
+    <figcaption>21. Repository layout<span>Build and tests</span></figcaption>
+  </figure>
+  <figure class="shot" data-cat="engineering" data-full="assets/figures/22_architecture.png" data-caption="How the pieces depend on each other; the outlined band is the core, which uses no SFML types and is what the tests exercise.">
+    <button class="shot-btn" type="button" aria-label="Enlarge: Code structure">
+      <span class="thumb"><img src="assets/thumbs/22_architecture.webp" alt="Diagram of the app, renderer, models, tests and SFML dependencies" width="960" height="600" loading="lazy" decoding="async"></span>
+    </button>
+    <figcaption>22. Code structure<span>Build and tests</span></figcaption>
+  </figure>
+  <figure class="shot" data-cat="data" data-full="assets/figures/23_snake_run.png" data-caption="Score and length across the scripted 19-step feeding run recorded by the capture tool: 190 points and 22 segments.">
+    <button class="shot-btn" type="button" aria-label="Enlarge: Recorded snake run">
+      <span class="thumb"><img src="assets/thumbs/23_snake_run.webp" alt="Chart of score and snake length across the recorded feeding run" width="960" height="600" loading="lazy" decoding="async"></span>
+    </button>
+    <figcaption>23. Recorded snake run<span>Data</span></figcaption>
+  </figure>
+  <figure class="shot" data-cat="data" data-full="assets/figures/24_wordle_matrix.png" data-caption="The scoring rule applied to five guesses against the same answer, including repeated letters counting only as often as they appear.">
+    <button class="shot-btn" type="button" aria-label="Enlarge: Wordle tile scoring">
+      <span class="thumb"><img src="assets/thumbs/24_wordle_matrix.webp" alt="Table of five Wordle guesses with each tile coloured by its score" width="960" height="600" loading="lazy" decoding="async"></span>
+    </button>
+    <figcaption>24. Wordle tile scoring<span>Data</span></figcaption>
+  </figure>
+</div><!-- gallery:end -->
+    <p class="empty" id="gallery-empty">No figures match that search.</p>
+  </div>
+</section>
+
+<section id="limits">
+  <div class="container">
+    <h2>Limitations</h2>
+    <p class="sub">Things that are deliberately missing or still awkward.</p>
+    <ul>
+      <li>The build is silent. The original played five WAV cues; this version drops audio so it runs on any machine and captures frames without an audio device.</li>
+      <li>The window is fixed at 960&times;640 with no scaling option, because every screen is laid out in pixels.</li>
+      <li>Records are one number per game: the best Snake score and a solved-round count for the two word games. There is no per-level or per-category breakdown.</li>
+      <li>Wordle accepts any five letters rather than checking a dictionary, which matches the original behaviour.</li>
+      <li>The archived original file is kept for comparison and is not buildable against SFML 3.</li>
+      <li>The renderer needs a TrueType font. The build looks for one in <code>assets/fonts</code> and then in the usual system locations, and stops with a clear message if none is found.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="author">
+  <div class="container">
+    <h2>About the author</h2>
+    <div class="card author-card">
+      <div>
+        <h3>Mohammad Rohaan</h3>
+        <p>
+          BS Computer Science student at FAST-NUCES. This project started as a first-semester programming assignment
+          and was rebuilt afterwards: the games are the same, the structure around them is not.
+        </p>
+        <p style="margin-top:10px;">
+          Roll number 22I-2327, which is also the identifier in the original source file name.
+        </p>
+        <p style="margin-top:14px;">
+          <a href="https://github.com/rohaan2802" target="_blank" rel="noopener">github.com/rohaan2802</a>
+        </p>
+      </div>
+      <div class="avatar" aria-hidden="true">MR</div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="container">
+    <p style="margin:0 0 6px;">GameBoy hub, rebuilt from a course submission. Source released under the MIT licence.</p>
+    <p style="margin:0;"><a href="https://github.com/rohaan2802/GameBoy_Hub" target="_blank" rel="noopener">Repository</a> &middot; <a href="#top">Back to top</a></p>
+  </div>
+</footer>
+
+<button class="to-top" id="to-top" type="button" aria-label="Back to top">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17V5"/><path d="M6 11l6-6 6 6"/><path d="M5 20h14"/></svg>
+</button>
+
+<div class="lb" id="lightbox" role="dialog" aria-modal="true" aria-label="Figure viewer">
+  <div class="lb-stage" id="lb-stage">
+    <img id="lb-image" src="" alt="">
+  </div>
+  <p class="lb-cap" id="lb-caption"></p>
+  <div class="lb-bar">
+    <button class="lb-btn" id="lb-prev" type="button" aria-label="Previous figure">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <button class="lb-btn" id="lb-zoom-out" type="button" aria-label="Zoom out">&minus;</button>
+    <span class="lb-count" id="lb-count"></span>
+    <button class="lb-btn" id="lb-zoom-in" type="button" aria-label="Zoom in">+</button>
+    <button class="lb-btn" id="lb-next" type="button" aria-label="Next figure">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <button class="lb-btn" id="lb-close" type="button" aria-label="Close viewer">Close</button>
+  </div>
+</div>
+
+<script src="assets/js/main.js"></script>
+</body>
+</html>

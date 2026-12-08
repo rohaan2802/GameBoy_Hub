@@ -1,0 +1,4 @@
+# GameBoy hub records - deleting this file resets every best result
+snake_best=190
+hangman_solved=3
+wordle_solved=2

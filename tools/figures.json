@@ -1,0 +1,172 @@
+{
+  "figures": [
+    {
+      "file": "01_menu",
+      "title": "Main menu",
+      "category": "hub",
+      "alt": "Main menu of the GameBoy hub with Play, Instructions and Quit",
+      "caption": "The hub on launch: one 960x640 window with Play, Instructions and Quit, and the pink shell colour taken from the original submission."
+    },
+    {
+      "file": "02_instructions",
+      "title": "Instructions screen",
+      "category": "hub",
+      "alt": "Instructions screen listing the controls for Snake, Hangman and Wordle",
+      "caption": "Controls for all three games on one screen; a click or Esc goes back to the main menu, and a MENU chip sits in every game header."
+    },
+    {
+      "file": "03_game_select",
+      "title": "Game select",
+      "category": "hub",
+      "alt": "Three game cards for Hangman, Snake and Wordle with the Snake card highlighted",
+      "caption": "Game select with the Snake card highlighted, drawn entirely from shapes so no sprite sheet has to be shipped with the source."
+    },
+    {
+      "file": "04_snake_levels",
+      "title": "Snake level select",
+      "category": "snake",
+      "alt": "Snake level select overlay with three levels labelled slow, steady and fast",
+      "caption": "The three Snake levels as they map to timing: 18, 13 and 9 frames per cell, about 3.3, 4.6 and 6.7 cells per second."
+    },
+    {
+      "file": "05_snake_playing",
+      "title": "Snake at the start of a run",
+      "category": "snake",
+      "alt": "Snake board with a three segment snake and a food item ahead of the head",
+      "caption": "A fresh run: three segments on the 32x20 cell board, the score strip across the top and the food two rows below the head."
+    },
+    {
+      "file": "06_snake_grown",
+      "title": "Snake after feeding",
+      "category": "snake",
+      "alt": "Snake board with a nine segment snake that has turned a corner, score sixty",
+      "caption": "After six meals the snake is nine segments long and has scored 60 points; the body has just turned the corner of its L-shaped path."
+    },
+    {
+      "file": "07_snake_paused",
+      "title": "Pause overlay",
+      "category": "snake",
+      "alt": "Pause panel with Resume and Restart options over the Snake board",
+      "caption": "Pause freezes movement and offers Resume and Restart on a panel that matches the 400x300 overlay from the original code."
+    },
+    {
+      "file": "08_snake_gameover",
+      "title": "Snake game over",
+      "category": "snake",
+      "alt": "Game over screen showing the final score and snake length",
+      "caption": "The run ending against the wall, with the final score and length kept on screen until the player leaves."
+    },
+    {
+      "file": "09_hangman_categories",
+      "title": "Hangman categories",
+      "category": "hangman",
+      "alt": "Category selection for Hangman showing fruits, vegetables and general words",
+      "caption": "The three word banks carried over from the original: 51 fruits, 50 vegetables and 50 general words, all lower case."
+    },
+    {
+      "file": "10_hangman_playing",
+      "title": "Hangman in play",
+      "category": "hangman",
+      "alt": "Hangman round with one revealed letter, one wrong guess and the letter grid",
+      "caption": "One correct and one wrong guess, with the letter grid showing which letters have been tried and which are part of the word."
+    },
+    {
+      "file": "11_hangman_gallows",
+      "title": "Hangman gallows at stage four",
+      "category": "hangman",
+      "alt": "Hangman gallows drawing with head, body and both arms after four wrong guesses",
+      "caption": "Stage four of six: head, body and both arms, using the same arm rotations and offsets as the original gallows routine."
+    },
+    {
+      "file": "12_hangman_won",
+      "title": "Hangman solved",
+      "category": "hangman",
+      "alt": "Result panel showing a solved Hangman word",
+      "caption": "Every letter revealed ends the round as solved, and the result panel names the word and offers a replay."
+    },
+    {
+      "file": "13_hangman_lost",
+      "title": "Hangman lost",
+      "category": "hangman",
+      "alt": "Hangman loss screen after six wrong guesses with the answer revealed",
+      "caption": "Six different wrong letters finish the round; repeating a letter no longer counts twice, which it did in the original."
+    },
+    {
+      "file": "14_wordle_start",
+      "title": "Wordle at the start",
+      "category": "wordle",
+      "alt": "Empty Wordle grid and the on-screen keyboard",
+      "caption": "An empty 5x5 grid with the on-screen keyboard, ready for typed or clicked letters."
+    },
+    {
+      "file": "15_wordle_progress",
+      "title": "Wordle in progress",
+      "category": "wordle",
+      "alt": "Wordle grid with two scored rows and three letters typed into the third",
+      "caption": "Two scored rows and three typed letters: green marks the exact position, yellow marks a letter that belongs elsewhere, grey marks an absent letter."
+    },
+    {
+      "file": "16_wordle_won",
+      "title": "Wordle solved",
+      "category": "wordle",
+      "alt": "Wordle win panel after submitting the correct five letter word",
+      "caption": "Submitting the answer on the first row ends the round immediately and shows the solved panel."
+    },
+    {
+      "file": "17_wordle_lost",
+      "title": "Wordle lost",
+      "category": "wordle",
+      "alt": "Wordle loss panel after five incorrect guesses",
+      "caption": "Five scored rows and no match: the round ends and the answer is revealed."
+    },
+    {
+      "file": "18_records",
+      "title": "Records screen",
+      "category": "hub",
+      "alt": "Records screen listing the best Snake score and the Hangman and Wordle rounds solved",
+      "caption": "Persistent records: the best Snake score plus the number of Hangman and Wordle rounds solved, read back from gameboy_scores.txt whenever the game starts."
+    },
+    {
+      "file": "19_test_suite",
+      "title": "Core test suite output",
+      "category": "engineering",
+      "alt": "Console output from the core test suite showing 172 passing checks",
+      "caption": "The dependency-free test suite: 172 checks over level pacing, movement, collision, scoring, Hangman state, Wordle tile rules and the records file format."
+    },
+    {
+      "file": "20_build_output",
+      "title": "CMake and Ninja build",
+      "category": "engineering",
+      "alt": "Console output from configuring and building the project with CMake and Ninja",
+      "caption": "One configure and build produces the core library, the game, the capture tool and the test runner."
+    },
+    {
+      "file": "21_project_structure",
+      "title": "Repository layout",
+      "category": "engineering",
+      "alt": "Folder tree of the reorganised repository",
+      "caption": "The final layout: source split into core and UI, tests, capture data, the documentation site and the archived original submission."
+    },
+    {
+      "file": "22_architecture",
+      "title": "Code structure",
+      "category": "engineering",
+      "alt": "Diagram of the app, renderer, models, tests and SFML dependencies",
+      "caption": "How the pieces depend on each other; the outlined band is the core, which uses no SFML types and is what the tests exercise."
+    },
+    {
+      "file": "23_snake_run",
+      "title": "Recorded snake run",
+      "category": "data",
+      "alt": "Chart of score and snake length across the recorded feeding run",
+      "caption": "Score and length across the scripted 19-step feeding run recorded by the capture tool: 190 points and 22 segments."
+    },
+    {
+      "file": "24_wordle_matrix",
+      "title": "Wordle tile scoring",
+      "category": "data",
+      "alt": "Table of five Wordle guesses with each tile coloured by its score",
+      "caption": "The scoring rule applied to five guesses against the same answer, including repeated letters counting only as often as they appear."
+    }
+  ]
+}

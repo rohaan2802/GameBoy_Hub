@@ -1,0 +1,222 @@
+GameBoy hub - core test suite
+============================
+
+[Level pacing]
+  pass  level_spec(Level::Easy).frames_per_step == 18
+  pass  level_spec(Level::Normal).frames_per_step == 13
+  pass  level_spec(Level::Hard).frames_per_step == 9
+  pass  level_spec(Level::Easy).frames_per_step > level_spec(Level::Normal).frames_per_step
+  pass  level_spec(Level::Normal).frames_per_step > level_spec(Level::Hard).frames_per_step
+  pass  std::string(level_spec(Level::Hard).label) == std::string("Level 3 - Swift")
+
+[Snake - starting state]
+  pass  static_cast<int>(snake.length()) == 3
+  pass  snake.score() == 0
+  pass  snake.alive()
+  pass  snake.has_food()
+  pass  snake.head() != snake.food()
+  pass  segment != snake.food()
+  pass  segment != snake.food()
+  pass  segment != snake.food()
+  pass  snake.head().x >= 0 && snake.head().x < gameboy::kBoardColumns
+  pass  snake.head().y >= 0 && snake.head().y < gameboy::kBoardRows
+
+[Snake - level timing drives movement]
+  pass  easy.update() == StepResult::Waiting
+  pass  easy.update() == StepResult::Waiting
+  pass  easy.update() == StepResult::Waiting
+  pass  easy.update() == StepResult::Waiting
+  pass  easy.update() == StepResult::Waiting
+  pass  easy.update() == StepResult::Waiting
+  pass  easy.update() == StepResult::Waiting
+  pass  easy.update() == StepResult::Waiting
+  pass  easy.update() == StepResult::Waiting
+  pass  easy.update() == StepResult::Waiting
+  pass  easy.update() == StepResult::Waiting
+  pass  easy.update() == StepResult::Waiting
+  pass  easy.update() == StepResult::Waiting
+  pass  easy.update() == StepResult::Waiting
+  pass  easy.update() == StepResult::Waiting
+  pass  easy.update() == StepResult::Waiting
+  pass  easy.update() == StepResult::Waiting
+  pass  easy.update() == StepResult::Moved
+  pass  hard.update() == StepResult::Waiting
+  pass  hard.update() == StepResult::Waiting
+  pass  hard.update() == StepResult::Waiting
+  pass  hard.update() == StepResult::Waiting
+  pass  hard.update() == StepResult::Waiting
+  pass  hard.update() == StepResult::Waiting
+  pass  hard.update() == StepResult::Waiting
+  pass  hard.update() == StepResult::Waiting
+  pass  hard.update() == StepResult::Moved
+
+[Snake - direction rules]
+  pass  snake.turn(Direction::Left) == false
+  pass  snake.turn(Direction::Up) == true
+  pass  snake.direction() == Direction::Up
+  pass  snake.turn(Direction::Down) == false
+  pass  snake.direction() == Direction::Up
+
+[Snake - eating, scoring and growth]
+  pass  step_once(snake) == StepResult::Ate
+  pass  snake.score() == 10
+  pass  static_cast<int>(snake.length()) == 4
+  pass  snake.eaten() == 1
+  pass  snake.has_food() == false
+
+[Snake - food respawn delay]
+  pass  step_once(snake) == StepResult::Ate
+  pass  snake.has_food() == false
+  pass  snake.alive()
+  pass  snake.has_food()
+  pass  frames <= gameboy::kFoodRespawnFrames + 8
+
+[Snake - wall collision ends the run]
+  pass  result == StepResult::HitWall
+  pass  snake.alive() == false
+
+[Snake - self collision ends the run]
+  pass  step_once(snake) == StepResult::Ate
+  pass  step_once(snake) == StepResult::Ate
+  pass  static_cast<int>(snake.length()) == 5
+  pass  result == StepResult::HitSelf
+  pass  snake.alive() == false
+
+[Snake - restart clears the run]
+  pass  snake.score() == 10
+  pass  snake.score() == 0
+  pass  static_cast<int>(snake.length()) == 3
+  pass  snake.alive()
+  pass  snake.eaten() == 0
+
+[Hangman - word selection and masking]
+  pass  !game.secret().empty()
+  pass  std::find(fruits.begin(), fruits.end(), bank_word) != fruits.end()
+  pass  masked.find('_') != std::string::npos
+  pass  static_cast<int>(game.wrong_guesses()) == 0
+  pass  !game.won()
+  pass  !game.lost()
+
+[Hangman - guessing rules]
+  pass  game.guess(first) == GuessOutcome::Correct
+  pass  game.letter_revealed(first)
+  pass  static_cast<int>(game.wrong_guesses()) == 0
+  pass  game.guess(first) == GuessOutcome::Repeated
+  pass  static_cast<int>(game.wrong_guesses()) == 0
+  pass  game.guess(absent) == GuessOutcome::Wrong
+  pass  static_cast<int>(game.wrong_guesses()) == 1
+  pass  game.guess('1') == GuessOutcome::Ignored
+  pass  static_cast<int>(game.wrong_guesses()) == 1
+
+[Hangman - win and loss conditions]
+  pass  mistakes == HangmanModel::kMaxWrongGuesses
+  pass  loser.lost()
+  pass  loser.over()
+  pass  loser.gallows_stage() == HangmanModel::kMaxWrongGuesses
+  pass  winner.won()
+  pass  winner.over()
+
+[Hangman - hints]
+  pass  game.hints_left() == expected_hints
+  pass  game.reveal_hint()
+  pass  game.hints_left() == before - 1
+  pass  game.masked_word().find('_') != std::string::npos || game.won()
+  pass  game.hints_left() == 0
+  pass  game.reveal_hint() == false
+
+[Wordle - typing rules]
+  pass  static_cast<int>(game.secret().size()) == 5
+  pass  game.current_row() == 0
+  pass  game.type_letter('a')
+  pass  game.type_letter('B')
+  pass  game.current_guess() == std::string("ab")
+  pass  game.backspace()
+  pass  game.current_guess() == std::string("a")
+  pass  game.type_letter('#') == false
+  pass  game.type_letter('z') == false
+  pass  static_cast<int>(game.current_guess().size()) == 5
+  pass  game.submit() == false
+  pass  game.current_row() == 0
+
+[Wordle - tile scoring]
+  pass  static_cast<int>(exact.size()) == 5
+  pass  state == TileState::Correct
+  pass  state == TileState::Correct
+  pass  state == TileState::Correct
+  pass  state == TileState::Correct
+  pass  state == TileState::Correct
+  pass  states[0] == TileState::Absent
+  pass  states[position] == TileState::Correct
+  pass  states[position] == TileState::Correct
+  pass  states[position] == TileState::Correct
+  pass  states[position] == TileState::Correct
+
+[Wordle - repeated letters are counted once]
+  pass  greens + yellows <= copies
+
+[Wordle - five rows and game over]
+  pass  game.submit()
+  pass  game.submit()
+  pass  game.submit()
+  pass  game.submit()
+  pass  game.submit()
+  pass  game.lost()
+  pass  game.over()
+  pass  game.current_row() == WordleModel::kRows
+  pass  game.type_letter('a') == false
+  pass  game.current_row() == 0
+  pass  !game.over()
+
+[Wordle - exact guess wins]
+  pass  game.submit()
+  pass  game.won()
+  pass  !game.lost()
+  pass  game.current_row() == 1
+
+[Records - file format]
+  pass  fresh.snake_best == 0
+  pass  fresh.hangman_solved == 0
+  pass  fresh.wordle_solved == 0
+  pass  text.find("snake_best=120") != std::string::npos
+  pass  text.find("hangman_solved=4") != std::string::npos
+  pass  text.find("wordle_solved=2") != std::string::npos
+  pass  parsed.snake_best == 120
+  pass  parsed.hangman_solved == 4
+  pass  parsed.wordle_solved == 2
+  pass  messy.snake_best == 0
+  pass  messy.wordle_solved == 0
+  pass  messy.hangman_solved == 3
+
+[Records - best score only improves]
+  pass  records.snake_best == 40
+  pass  records.snake_best == 40
+  pass  records.snake_best == 90
+  pass  records.snake_best == 90
+
+[Records - save and load]
+  pass  gameboy::load_records(path, missing) == false
+  pass  gameboy::save_records(path, saved)
+  pass  gameboy::load_records(path, loaded)
+  pass  loaded.snake_best == 190
+  pass  loaded.hangman_solved == 3
+  pass  loaded.wordle_solved == 1
+
+[Word banks]
+  pass  !gameboy::fruit_words().empty()
+  pass  !gameboy::vegetable_words().empty()
+  pass  !gameboy::general_words().empty()
+  pass  static_cast<int>(gameboy::wordle_words().size()) == 10
+  pass  static_cast<int>(word.size()) == 5
+  pass  static_cast<int>(word.size()) == 5
+  pass  static_cast<int>(word.size()) == 5
+  pass  static_cast<int>(word.size()) == 5
+  pass  static_cast<int>(word.size()) == 5
+  pass  static_cast<int>(word.size()) == 5
+  pass  static_cast<int>(word.size()) == 5
+  pass  static_cast<int>(word.size()) == 5
+  pass  static_cast<int>(word.size()) == 5
+  pass  static_cast<int>(word.size()) == 5
+
+============================
+172 / 172 checks passed
+ALL TESTS PASSED
